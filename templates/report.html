@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1E3A5F;
+            line-height: 1.5;
+            font-size: 12px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2E86C1;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            font-size: 26px;
+            margin: 0;
+            color: #1E3A5F;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            color: #2E86C1;
+            margin-top: 5px;
+        }
+        .header .period {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2E86C1;
+            margin-top: 8px;
+        }
+        .kpi-grid {
+            width: 100%;
+            margin: 25px 0;
+        }
+        .kpi-grid td {
+            width: 25%;
+            text-align: center;
+            padding: 15px 10px;
+            background: #EBF5FB;
+            border: 1px solid #85C1E9;
+        }
+        .kpi-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1E3A5F;
+        }
+        .kpi-card .label {
+            font-size: 11px;
+            color: #555;
+            margin-top: 4px;
+        }
+        .evolution {
+            text-align: center;
+            font-size: 16px;
+            margin: 15px 0 25px;
+        }
+        .positive { color: #27AE60; }
+        .negative { color: #E74C3C; }
+        .section-title {
+            font-size: 16px;
+            color: #1E3A5F;
+            border-bottom: 2px solid #85C1E9;
+            padding-bottom: 5px;
+            margin: 30px 0 15px;
+        }
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 11px;
+        }
+        th {
+            background: #1E3A5F;
+            color: white;
+            padding: 8px 6px;
+            text-align: left;
+        }
+        td {
+            padding: 6px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr.even { background: #f8f9fa; }
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #888;
+            margin-top: 40px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- En-tête -->
+    <div class="header">
+        <h1>Rapport Financier Mensuel</h1>
+        <div class="subtitle">Mon Entreprise SAS</div>
+        <div class="period">Période : {{ periode }}</div>
+    </div>
+
+    <!-- Résumé exécutif -->
+    <h2 class="section-title">Résumé Exécutif</h2>
+    <table class="kpi-grid">
+        <tr>
+            <td>
+                <div class="value">{{ "{:,.2f}".format(ca) }} €</div>
+                <div class="label">Chiffre d'Affaires</div>
+            </td>
+            <td>
+                <div class="value">{{ "{:,.2f}".format(total_charges) }} €</div>
+                <div class="label">Total Charges</div>
+            </td>
+            <td>
+                <div class="value">{{ "{:,.2f}".format(resultat_net) }} €</div>
+                <div class="label">Résultat Net</div>
+            </td>
+            <td>
+                <div class="value">{{ "{:.1f}".format(marge_brute) }}%</div>
+                <div class="label">Marge Brute</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Évolution -->
+    <div class="evolution">
+        Évolution CA vs mois précédent :
+        {% if evolution_ca >= 0 %}
+            <span class="positive">+{{ "{:.1f}".format(evolution_ca) }}% ▲</span>
+        {% else %}
+            <span class="negative">{{ "{:.1f}".format(evolution_ca) }}% ▼</span>
+        {% endif %}
+    </div>
+
+    <!-- Graphique 1 : Courbe CA -->
+    <h2 class="section-title">Évolution du Chiffre d'Affaires (6 mois)</h2>
+    <div class="chart-container">
+        <img src="data:image/png;base64,{{ chart_courbe_ca }}" alt="Courbe CA">
+    </div>
+
+    <!-- Graphique 2 : Camembert charges -->
+    <h2 class="section-title">Répartition des Charges par Catégorie</h2>
+    <div class="chart-container">
+        <img src="data:image/png;base64,{{ chart_camembert }}" alt="Camembert charges">
+    </div>
+
+    <!-- Graphique 3 : Histogramme -->
+    <h2 class="section-title">Comparaison Mois N vs N-1</h2>
+    <div class="chart-container">
+        <img src="data:image/png;base64,{{ chart_histogramme }}" alt="Histogramme comparaison">
+    </div>
+
+    <!-- Tableau détail -->
+    <h2 class="section-title">Top 10 Transactions du Mois</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Libellé</th>
+                <th>Type</th>
+                <th>Catégorie</th>
+                <th style="text-align:right">Montant (€)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in top_transactions %}
+            <tr>
+                <td>{{ t.date }}</td>
+                <td>{{ t.libelle }}</td>
+                <td>{{ t.type }}</td>
+                <td>{{ t.categorie or '—' }}</td>
+                <td style="text-align:right">{{ "{:,.2f}".format(t.montant) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pied de page -->
+    <div class="footer">
+        Rapport généré automatiquement le {{ date_generation }} — Financial Reporter v1.0
+    </div>
+
+</body>
+</html>

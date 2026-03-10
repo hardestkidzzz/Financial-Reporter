@@ -1,0 +1,33 @@
+# Environnement virtuel
+.venv/
+venv/
+
+# Variables d'environnement
+.env
+
+# Base de données
+database/*.db
+
+# Rapports générés
+reports/*.pdf
+
+# Données brutes
+data/raw/*.xlsx
+
+# Fichiers temporaires Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
